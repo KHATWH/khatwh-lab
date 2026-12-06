@@ -10,7 +10,7 @@ The code behind each post in Khatwh's LinkedIn tech series. Pure Dart: run it, m
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 2 من 5 |
-| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | قريب |
+| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 |
 | أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | قريب |
 
 ## Big O 1: الـ contains اللي جوه loop
@@ -82,6 +82,27 @@ dart run bin/big_o_02_round_trips.dart 300   # جرّب رحلة أبطأ
 | [`lib/big_o/round_trips.dart`](lib/big_o/round_trips.dart) | الطرق التلاتة، وتسجيل وقت كل رحلة، والسيرفر الوهمي |
 | [`test/big_o_02_round_trips_test.dart`](test/big_o_02_round_trips_test.dart) | الطرق التلاتة بتجيب نفس العملاء، بـ 50 و50 و1 request |
 | [`bin/big_o_02_round_trips.dart`](bin/big_o_02_round_trips.dart) | القياس في الترمينال |
+
+## Clean Code 1: تمن كود الاسباجتي
+
+**التجربة:** [khatwh.com/lab/clean-code/1](https://khatwh.com/lab/clean-code/1)، وفيها تدوس «ضيف الشحن المجاني» وتشوف كل سطر اتغيّر.
+
+الفصل الأول من كتاب Clean Code لـ Robert C. Martin، مطبّق على كود صفحة دفع في متجر. نفس الحسبة مكتوبة بطريقتين:
+
+- **كود اسباجتي** ([`messy_before.dart`](lib/clean_code/ch01/messy_before.dart)): الحسبة كلها في function واحدة، وأسامي زي t و c و sh، وقاعدة الشحن مكتوبة مرتين: في calc وفي invoiceLine.
+- **كود نضيف** ([`clean_before.dart`](lib/clean_code/ch01/clean_before.dart)): كل قاعدة في function ليها اسم: discountFor وshippingFee وorderTotal.
+
+بعدها نضيف ميزة: شحن مجاني للطلبات فوق 1000 جنيه. في كود الاسباجتي اتغيّر 16 سطر في مكانين، وفي الكود النضيف سطر واحد:
+
+```dart
+if (order.subtotal >= 1000) return 0;
+```
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/clean_code/ch01/`](lib/clean_code/ch01/) | الطريقتين قبل الميزة وبعدها (4 ملفات) |
+| [`lib/clean_code/line_diff.dart`](lib/clean_code/line_diff.dart) | بيقارن الكود قبل وبعد سطر سطر، بنفس فكرة `git diff`، ويعدّ السطور اللي اتغيّرت |
+| [`test/clean_code_01_test.dart`](test/clean_code_01_test.dart) | الطريقتين بيطلعوا نفس الإجمالي ونفس سطر الفاتورة في 72 طلب (3 مدن × 4 حالات للكوبون × 6 سلات)، قبل الميزة وبعدها، والعدّ 16 سطر مقابل سطر واحد |
 
 ## تشغيل · Run
 
