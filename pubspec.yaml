@@ -8,6 +8,14 @@ publish_to: none
 environment:
   sdk: ^3.13.5
 
+# Flutter is here for the Flutter Performance series: its examples are widgets, and the tests
+# count their builds. Big O and Clean Code stay pure Dart.
+dependencies:
+  flutter:
+    sdk: flutter
+
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   lints: ^6.0.0
-  test: ^1.26.0
+  test: any

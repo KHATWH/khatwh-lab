@@ -14,11 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dart-lang/setup-dart@v1
+      # Flutter, for the Flutter Performance widget tests. It brings Dart with it.
+      - uses: subosito/flutter-action@v2
         with:
-          sdk: 3.13.5
-      - run: dart pub get
-      - run: dart analyze --fatal-infos
-      - run: dart test
+          flutter-version: 3.47.6
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
       - run: dart run bin/big_o_01_contains.dart
       - run: dart run bin/big_o_02_round_trips.dart 20

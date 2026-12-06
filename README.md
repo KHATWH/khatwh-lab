@@ -3,7 +3,7 @@
 الكود اللي ورا كل بوست في سلاسل خطوة التقنية على لينكدإن. شغّله على جهازك، قيسه، وخده في مشروعك.
 التجربة التفاعلية بالأنيميشن على **[khatwh.com/lab](https://khatwh.com/lab/)**.
 
-The code behind each post in Khatwh's LinkedIn tech series. Pure Dart: run it, measure it, reuse it.
+The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, reuse it.
 
 ## السلاسل · Series
 
@@ -11,7 +11,7 @@ The code behind each post in Khatwh's LinkedIn tech series. Pure Dart: run it, m
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 2 من 5 |
 | Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 |
-| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | قريب |
+| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 1 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
 
@@ -104,13 +104,35 @@ if (order.subtotal >= 1000) return 0;
 | [`lib/clean_code/line_diff.dart`](lib/clean_code/line_diff.dart) | بيقارن الكود قبل وبعد سطر سطر، بنفس فكرة `git diff`، ويعدّ السطور اللي اتغيّرت |
 | [`test/clean_code_01_test.dart`](test/clean_code_01_test.dart) | الطريقتين بيطلعوا نفس الإجمالي ونفس سطر الفاتورة في 72 طلب (3 مدن × 4 حالات للكوبون × 6 سلات)، قبل الميزة وبعدها، والعدّ 16 سطر مقابل سطر واحد |
 
+## أداء Flutter 1: الـ setState اللي فوق الشاشة كلها
+
+**التجربة:** [khatwh.com/lab/flutter-performance/1](https://khatwh.com/lab/flutter-performance/1)، وفيها تشغّل العداد وتشوف كل كارت وهو بيتبني.
+
+الصفحة الرئيسية في متجر: فوقها عداد للعرض «العرض بيخلص بعد 00:59:59» بينقص كل ثانية، وتحته 20 منتج.
+لو الـ Timer والـ setState في الـ State بتاعة الشاشة، كل ثانية الشاشة كلها بتتبني، ومعاها الـ 20 كارت:
+
+```dart
+_timer = Timer.periodic(const Duration(seconds: 1), (_) {
+  setState(() => _left -= const Duration(seconds: 1));
+});
+```
+
+ده 21 build كل ثانية (الشاشة 1 + الكروت 20)، يعني 1,260 في الدقيقة. الحل إن العداد يبقى widget لوحده
+(`SaleCountdown`) والـ setState جواه، فكل ثانية العداد بس اللي بيتبني: 60 في الدقيقة.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/flutter_performance/ep01/whole_screen.dart`](lib/flutter_performance/ep01/whole_screen.dart) | الـ setState في الشاشة كلها |
+| [`lib/flutter_performance/ep01/countdown_only.dart`](lib/flutter_performance/ep01/countdown_only.dart) | الـ setState في العداد بس |
+| [`test/flutter_performance_01_test.dart`](test/flutter_performance_01_test.dart) | بيشغّل الشاشتين دقيقة ويعدّ كل build بـ `debugOnRebuildDirtyWidget`: 1,260 مقابل 60 |
+
 ## تشغيل · Run
 
-محتاج Dart 3.13 أو أحدث (أو Flutter، لأنه جواه Dart). مش محتاج Flutter نفسه.
+محتاج Flutter 3.47 أو أحدث (جواه Dart). حلقات Big O وClean Code بتشتغل بـ Dart لوحده، وحلقات أداء Flutter محتاجة Flutter.
 
 ```bash
-dart pub get
-dart test                             # النسختين بيطلعوا نفس النتيجة، والأرقام مظبوطة
+flutter pub get
+flutter test                          # النسختين بيطلعوا نفس النتيجة، والأرقام مظبوطة
 dart run bin/big_o_01_contains.dart   # القياس على جهازك
 dart run bin/big_o_02_round_trips.dart
 ```
