@@ -9,9 +9,9 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
-| Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 4 من 5 |
+| Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 5 من 5 |
 | Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 |
-| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 2 من 5 |
+| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 3 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
 
@@ -136,6 +136,21 @@ onChanged: (query) {
 | [`lib/big_o/search_as_you_type.dart`](lib/big_o/search_as_you_type.dart) | الـ 5,000 منتج، وعدّ الفحوصات والـ toLowerCase |
 | [`test/big_o_04_search_as_you_type_test.dart`](test/big_o_04_search_as_you_type_test.dart) | بيكتب laptop حرف حرف في الشاشتين ويعدّ البحث والفحوصات |
 
+## Big O 5: إمتى Big O مايفرقش
+
+**التجربة:** [khatwh.com/lab/big-o/5](https://khatwh.com/lab/big-o/5)، وفيها تقيس البحث في List وفي Set على جهازك، من عنصر واحد لـ 1,024.
+
+سلة مشتريات فيها 20 منتج. نسخة بتشيل List وMap عشان البحث يبقى O(1)، ونسخة بتشيل List بس.
+مع 20 عنصر الفرق في البحث الواحد نانو ثواني، والنسخة الأولى فيها مكانين للداتا لازم يتحدّثوا مع كل تغيير.
+القاعدة: قيس الأول، وحسّن الكود اللي بيشتغل كتير على داتا كبيرة.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/big_o/ep05/cart_with_index.dart`](lib/big_o/ep05/cart_with_index.dart) | السلة بـ List وMap |
+| [`lib/big_o/ep05/cart_list.dart`](lib/big_o/ep05/cart_list.dart) | السلة بـ List واحدة |
+| [`lib/big_o/when_big_o_doesnt_matter.dart`](lib/big_o/when_big_o_doesnt_matter.dart) | أحجام القياس، وحسبة كام بحث محتاج عشان تخسر frame، وملخص السلسلة |
+| [`test/big_o_05_when_big_o_doesnt_matter_test.dart`](test/big_o_05_when_big_o_doesnt_matter_test.dart) | بيعدّ المقارنات، وبيتأكد إن السلتين بيدّوا نفس النتيجة، وبيحسب أرقام ملخص السلسلة من كود الحلقات 1 لـ 4 |
+
 ## Clean Code 1: تمن كود الاسباجتي
 
 **التجربة:** [khatwh.com/lab/clean-code/1](https://khatwh.com/lab/clean-code/1)، وفيها تدوس «ضيف الشحن المجاني» وتشوف كل سطر اتغيّر.
@@ -213,6 +228,20 @@ _timer = Timer.periodic(const Duration(seconds: 1), (_) {
 | [`lib/flutter_performance/ep02/with_const.dart`](lib/flutter_performance/ep02/with_const.dart) | نفس الصفحة بـ const |
 | [`lib/flutter_performance/ep02/product.dart`](lib/flutter_performance/ep02/product.dart) | المنتج، وزرار الكمية، والـ `InfoRow` |
 | [`test/flutter_performance_02_test.dart`](test/flutter_performance_02_test.dart) | بيضغط + ويعدّ كل widget بتتبني: 230 مقابل 112 |
+
+## أداء Flutter 3: الصور
+
+**التجربة:** [khatwh.com/lab/flutter-performance/3](https://khatwh.com/lab/flutter-performance/3)، وفيها تفك نفس الصورة على جهازك وتشوف حجمها في الميموري.
+
+صورة كاميرا 4000×3000 معروضة في كارت 160×120. من غير `cacheWidth` بتتفك بحجمها الكامل:
+4000 × 3000 × 4 bytes = 45.8 ميجا. بـ `cacheWidth: (160 * dpr).round()` على شاشة 3x بتتفك على 480 × 360 = 0.66 ميجا.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/flutter_performance/ep03/without_cache_width.dart`](lib/flutter_performance/ep03/without_cache_width.dart) | الكارت من غير cacheWidth |
+| [`lib/flutter_performance/ep03/with_cache_width.dart`](lib/flutter_performance/ep03/with_cache_width.dart) | الكارت بـ cacheWidth على قد الشاشة |
+| [`lib/flutter_performance/decode_size.dart`](lib/flutter_performance/decode_size.dart) | حسبة الـ bytes والـ ImageCache |
+| [`test/flutter_performance_03_test.dart`](test/flutter_performance_03_test.dart) | بيدّي Image.network صورة JPEG حقيقية ([`assets/camera-photo.jpg`](assets/camera-photo.jpg)) ويقرا الحجم اللي Flutter فكّها بيه |
 
 ## تشغيل · Run
 
