@@ -9,9 +9,9 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
-| Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 3 من 5 |
+| Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 4 من 5 |
 | Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 |
-| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 1 من 5 |
+| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 2 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
 
@@ -110,6 +110,32 @@ Widget build(BuildContext context) {
 | [`lib/big_o/sort_in_build.dart`](lib/big_o/sort_in_build.dart) | الـ 5,000 منتج، وعدّ المقارنات، وقياس وقت الـ sort |
 | [`test/big_o_03_sort_in_build_test.dart`](test/big_o_03_sort_in_build_test.dart) | بيعمل scroll ثانية (60 frame) على الشاشتين ويعدّ الـ build والمقارنات: 4,441,560 مقابل 0 |
 
+## Big O 4: البحث وانت بتكتب
+
+**التجربة:** [khatwh.com/lab/big-o/4](https://khatwh.com/lab/big-o/4)، وفيها تكتب في البحث وتشوف كل حرف بياخد قد إيه على جهازك.
+
+مربع بحث فوق 5,000 منتج، بيفلتر مع كل حرف:
+
+```dart
+onChanged: (query) {
+  setState(() {
+    results = products
+        .where((p) => p.name.toLowerCase().contains(query.toLowerCase()))
+        .toList();
+  });
+}
+```
+
+كتابة laptop = 6 فلترات × 5,000 منتج = 30,000 اسم و60,000 toLowerCase، واليوزر بيبص على نتيجة آخر حرف بس.
+الحل: الأسامي بالـ lowercase بتتجهز مرة واحدة لما الشاشة تفتح، والبحث بيستنى اليوزر يبطّل كتابة 300ms. النتيجة بحث واحد.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/big_o/ep04/search_every_letter.dart`](lib/big_o/ep04/search_every_letter.dart) | بحث مع كل حرف |
+| [`lib/big_o/ep04/search_debounced.dart`](lib/big_o/ep04/search_debounced.dart) | أسامي متجهزة مرة واحدة + debounce |
+| [`lib/big_o/search_as_you_type.dart`](lib/big_o/search_as_you_type.dart) | الـ 5,000 منتج، وعدّ الفحوصات والـ toLowerCase |
+| [`test/big_o_04_search_as_you_type_test.dart`](test/big_o_04_search_as_you_type_test.dart) | بيكتب laptop حرف حرف في الشاشتين ويعدّ البحث والفحوصات |
+
 ## Clean Code 1: تمن كود الاسباجتي
 
 **التجربة:** [khatwh.com/lab/clean-code/1](https://khatwh.com/lab/clean-code/1)، وفيها تدوس «ضيف الشحن المجاني» وتشوف كل سطر اتغيّر.
@@ -172,6 +198,21 @@ _timer = Timer.periodic(const Duration(seconds: 1), (_) {
 | [`lib/flutter_performance/ep01/whole_screen.dart`](lib/flutter_performance/ep01/whole_screen.dart) | الـ setState في الشاشة كلها |
 | [`lib/flutter_performance/ep01/countdown_only.dart`](lib/flutter_performance/ep01/countdown_only.dart) | الـ setState في العداد بس |
 | [`test/flutter_performance_01_test.dart`](test/flutter_performance_01_test.dart) | بيشغّل الشاشتين دقيقة ويعدّ كل build بـ `debugOnRebuildDirtyWidget`: 1,260 مقابل 60 |
+
+## أداء Flutter 2: الـ const
+
+**التجربة:** [khatwh.com/lab/flutter-performance/2](https://khatwh.com/lab/flutter-performance/2)، وفيها تضغط + وتشوف كل سطر وهو بيتبني، من غير const وبيها.
+
+صفحة منتج فيها الكمية والإجمالي، وتحتهم 4 سطور ثابتة (`InfoRow`): التوصيل، والاسترجاع، والدفع، وخدمة العملاء.
+من غير const، كل ضغطة على + بتبني 230 widget، منهم 118 جوه السطور الثابتة والـ Divider.
+بـ `const` قبلهم، Dart بيعمل الـ object مرة واحدة وFlutter مابيبنيهوش تاني: 112 widget في الضغطة.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/flutter_performance/ep02/without_const.dart`](lib/flutter_performance/ep02/without_const.dart) | السطور الثابتة من غير const |
+| [`lib/flutter_performance/ep02/with_const.dart`](lib/flutter_performance/ep02/with_const.dart) | نفس الصفحة بـ const |
+| [`lib/flutter_performance/ep02/product.dart`](lib/flutter_performance/ep02/product.dart) | المنتج، وزرار الكمية، والـ `InfoRow` |
+| [`test/flutter_performance_02_test.dart`](test/flutter_performance_02_test.dart) | بيضغط + ويعدّ كل widget بتتبني: 230 مقابل 112 |
 
 ## تشغيل · Run
 
