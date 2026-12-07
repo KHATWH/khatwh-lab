@@ -10,8 +10,8 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 5 من 5 |
-| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 |
-| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 3 من 5 |
+| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 |
+| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 4 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
 
@@ -192,6 +192,23 @@ return 'الخصم: ${money(discount(order))} جنيه';
 | [`lib/clean_code/ch02/order.dart`](lib/clean_code/ch02/order.dart) | الطلب والشحن وطريقة كتابة الفلوس |
 | [`test/clean_code_02_test.dart`](test/clean_code_02_test.dart) | الـ 72 طلب: الإجمالي واحد في النسختين، وسطر الخصم غلط في 27 فاتورة |
 
+## Clean Code 3: الـ functions
+
+**التجربة:** [khatwh.com/lab/clean-code/3](https://khatwh.com/lab/clean-code/3)، وفيها تختار تغيير في قواعد المتجر وتشوف الـ tests اللي وقعت في كل نسخة.
+
+نفس صفحة الدفع. مرة الحسبة كلها في function واحدة `total` (بتجمع وبتخصم وبتحسب الشحن وبتضيف الضريبة)،
+ومرة في functions صغيرة كل واحدة بتعمل حاجة واحدة: `discountAmount` و`shippingFee` و`withVat` و`orderTotal`.
+النسختين بيطلعوا نفس الإجمالي. الكبيرة ليها 72 test (واحد لكل طلب)، والصغيرة 11.
+لما الضريبة تبقى 15%، بيقع 72 test في الكبيرة و2 بس في الصغيرة، وأول رسالة بتقولك اسم القاعدة اللي اتغيّرت.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/clean_code/ch03/one_function.dart`](lib/clean_code/ch03/one_function.dart) | الحسبة كلها في function واحدة |
+| [`lib/clean_code/ch03/small_functions.dart`](lib/clean_code/ch03/small_functions.dart) | كل function بتعمل حاجة واحدة |
+| [`lib/clean_code/ch03/store.dart`](lib/clean_code/ch03/store.dart) | الطلب، وقواعد المتجر (`StoreRules`) اللي بتتغيّر |
+| [`lib/clean_code/one_thing.dart`](lib/clean_code/one_thing.dart) | الـ tests بتاعة النسختين (72 و11) والتغييرات الأربعة |
+| [`test/clean_code_03_test.dart`](test/clean_code_03_test.dart) | بيغيّر كل قاعدة ويعدّ الـ tests اللي وقعت: 72/2، 24/1، 6/1، 18/1 |
+
 ## أداء Flutter 1: الـ setState اللي فوق الشاشة كلها
 
 **التجربة:** [khatwh.com/lab/flutter-performance/1](https://khatwh.com/lab/flutter-performance/1)، وفيها تشغّل العداد وتشوف كل كارت وهو بيتبني.
@@ -242,6 +259,22 @@ _timer = Timer.periodic(const Duration(seconds: 1), (_) {
 | [`lib/flutter_performance/ep03/with_cache_width.dart`](lib/flutter_performance/ep03/with_cache_width.dart) | الكارت بـ cacheWidth على قد الشاشة |
 | [`lib/flutter_performance/decode_size.dart`](lib/flutter_performance/decode_size.dart) | حسبة الـ bytes والـ ImageCache |
 | [`test/flutter_performance_03_test.dart`](test/flutter_performance_03_test.dart) | بيدّي Image.network صورة JPEG حقيقية ([`assets/camera-photo.jpg`](assets/camera-photo.jpg)) ويقرا الحجم اللي Flutter فكّها بيه |
+
+## أداء Flutter 4: الليستات الطويلة
+
+**التجربة:** [khatwh.com/lab/flutter-performance/4](https://khatwh.com/lab/flutter-performance/4)، وفيها تفتح الشاشة بالطريقتين وتعدّ الكروت اللي اتبنت وانت بتعمل scroll.
+
+شاشة فيها 1,000 منتج. `Column` جوه `SingleChildScrollView` بيبني الـ 1,000 كارت أول ما الشاشة تفتح، والشاشة بتعرض 15 بس.
+`ListView.builder` بيبني 19 (الـ 15 الظاهرين و4 تحتهم)، ولما تعمل scroll لآخر منتج عمر ما بيبقى فيه أكتر من 24 كارت عايشين.
+على موبايل 390×844: 26,000 widget مقابل 589.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/flutter_performance/ep04/column_list.dart`](lib/flutter_performance/ep04/column_list.dart) | Column جوه SingleChildScrollView |
+| [`lib/flutter_performance/ep04/builder_list.dart`](lib/flutter_performance/ep04/builder_list.dart) | ListView.builder |
+| [`lib/flutter_performance/ep04/product.dart`](lib/flutter_performance/ep04/product.dart) | المنتج والكارت (`ProductTile`) |
+| [`lib/flutter_performance/long_list.dart`](lib/flutter_performance/long_list.dart) | الأرقام المتثبتة: الكروت والـ widgets في الطريقتين |
+| [`test/flutter_performance_04_test.dart`](test/flutter_performance_04_test.dart) | بيفتح الشاشتين ويعدّ الكروت اللي اتبنت واللي عايشة، ومعاهم `ListView(children:)` و`shrinkWrap` |
 
 ## تشغيل · Run
 
