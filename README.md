@@ -9,7 +9,7 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
-| Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 2 من 5 |
+| Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 3 من 5 |
 | Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 |
 | أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 1 من 5 |
 
@@ -83,6 +83,33 @@ dart run bin/big_o_02_round_trips.dart 300   # جرّب رحلة أبطأ
 | [`test/big_o_02_round_trips_test.dart`](test/big_o_02_round_trips_test.dart) | الطرق التلاتة بتجيب نفس العملاء، بـ 50 و50 و1 request |
 | [`bin/big_o_02_round_trips.dart`](bin/big_o_02_round_trips.dart) | القياس في الترمينال |
 
+## Big O 3: الـ sort اللي جوه build
+
+**التجربة:** [khatwh.com/lab/big-o/3](https://khatwh.com/lab/big-o/3)، وفيها تعمل scroll ثانية على جهازك وتقيس الـ sort في كل frame.
+
+شاشة فيها 5,000 منتج مترتبين من الأرخص، وفوقها عنوان بيختفي وانت بتعمل scroll. الـ setState بتاعة العنوان
+بتنادي build مع كل frame، والـ build بترتّب الليستة من الأول:
+
+```dart
+_scroll.addListener(() => setState(() => _offset = _scroll.offset));
+
+@override
+Widget build(BuildContext context) {
+  final sorted = [...widget.products]..sort(byPrice);
+  ...
+}
+```
+
+ترتيب 5,000 منتج في Dart = 74,026 مقارنة، وثانية scroll = 60 build = 4,441,560 مقارنة، والمنتجات ماتغيرتش.
+الحل إن الترتيب يحصل في `initState`، وتاني في `didUpdateWidget` لو المنتجات اتغيرت بس. بعدها الـ scroll بيعمل 0 مقارنة.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/big_o/ep03/sort_in_build.dart`](lib/big_o/ep03/sort_in_build.dart) | الترتيب جوه build |
+| [`lib/big_o/ep03/sort_once.dart`](lib/big_o/ep03/sort_once.dart) | الترتيب مرة واحدة لما المنتجات تتغير |
+| [`lib/big_o/sort_in_build.dart`](lib/big_o/sort_in_build.dart) | الـ 5,000 منتج، وعدّ المقارنات، وقياس وقت الـ sort |
+| [`test/big_o_03_sort_in_build_test.dart`](test/big_o_03_sort_in_build_test.dart) | بيعمل scroll ثانية (60 frame) على الشاشتين ويعدّ الـ build والمقارنات: 4,441,560 مقابل 0 |
+
 ## Clean Code 1: تمن كود الاسباجتي
 
 **التجربة:** [khatwh.com/lab/clean-code/1](https://khatwh.com/lab/clean-code/1)، وفيها تدوس «ضيف الشحن المجاني» وتشوف كل سطر اتغيّر.
@@ -128,7 +155,7 @@ _timer = Timer.periodic(const Duration(seconds: 1), (_) {
 
 ## تشغيل · Run
 
-محتاج Flutter 3.47 أو أحدث (جواه Dart). حلقات Big O وClean Code بتشتغل بـ Dart لوحده، وحلقات أداء Flutter محتاجة Flutter.
+محتاج Flutter 3.47 أو أحدث (جواه Dart). حلقات Big O 1 و2 وClean Code بتشتغل بـ Dart لوحده، وBig O 3 وحلقات أداء Flutter محتاجة Flutter.
 
 ```bash
 flutter pub get
