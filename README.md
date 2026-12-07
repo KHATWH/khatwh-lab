@@ -10,7 +10,7 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 3 من 5 |
-| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 |
+| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 |
 | أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 1 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
@@ -130,6 +130,26 @@ if (order.subtotal >= 1000) return 0;
 | [`lib/clean_code/ch01/`](lib/clean_code/ch01/) | الطريقتين قبل الميزة وبعدها (4 ملفات) |
 | [`lib/clean_code/line_diff.dart`](lib/clean_code/line_diff.dart) | بيقارن الكود قبل وبعد سطر سطر، بنفس فكرة `git diff`، ويعدّ السطور اللي اتغيّرت |
 | [`test/clean_code_01_test.dart`](test/clean_code_01_test.dart) | الطريقتين بيطلعوا نفس الإجمالي ونفس سطر الفاتورة في 72 طلب (3 مدن × 4 حالات للكوبون × 6 سلات)، قبل الميزة وبعدها، والعدّ 16 سطر مقابل سطر واحد |
+
+## Clean Code 2: الأسامي
+
+**التجربة:** [khatwh.com/lab/clean-code/2](https://khatwh.com/lab/clean-code/2)، وفيها تختار سلة وكوبون وتقارن الفاتورة في النسختين.
+
+نفس كود صفحة الدفع بتاع الفصل الأول. الـ function اللي اسمها `discount` بترجع نسبة (10 أو 20)، والإجمالي بيتحسب صح.
+بعدين حد ضاف سطر الخصم في الفاتورة واستخدمها كمبلغ:
+
+```dart
+return 'الخصم: ${money(discount(order))} جنيه';
+```
+
+طلب بـ 1306.50 جنيه بكوبون SAVE20 فاتورته بتقول «الخصم: 20 جنيه»، والخصم الحقيقي 261.30. الحل اسمين: `discountPercent` و`discountAmount`.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/clean_code/ch02/lying_name.dart`](lib/clean_code/ch02/lying_name.dart) | النسخة اللي فيها `discount` |
+| [`lib/clean_code/ch02/honest_names.dart`](lib/clean_code/ch02/honest_names.dart) | النسخة بـ `discountPercent` و`discountAmount` |
+| [`lib/clean_code/ch02/order.dart`](lib/clean_code/ch02/order.dart) | الطلب والشحن وطريقة كتابة الفلوس |
+| [`test/clean_code_02_test.dart`](test/clean_code_02_test.dart) | الـ 72 طلب: الإجمالي واحد في النسختين، وسطر الخصم غلط في 27 فاتورة |
 
 ## أداء Flutter 1: الـ setState اللي فوق الشاشة كلها
 
