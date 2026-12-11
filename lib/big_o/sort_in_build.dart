@@ -47,3 +47,10 @@ double sortMs(List<PricedItem> items) {
   if (sorted.length != items.length) throw StateError('unreachable');
   return sw.elapsedMicroseconds / 1000;
 }
+
+/// What rebuilt in one second of scrolling (60 frames), counted by test/big_o_03_sort_in_build_test.dart
+/// on lib/big_o/ep03/. With setState on the scroll the whole screen and the tiles on it
+/// rebuild every frame; with the header on a ValueNotifier only the header rebuilds, and tiles
+/// build only as they scroll in.
+const tileBuildsWithSetState = 1253;
+const tileBuildsWithNotifier = 54;

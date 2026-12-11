@@ -103,12 +103,15 @@ Widget build(BuildContext context) {
 ترتيب 5,000 منتج في Dart = 74,026 مقارنة، وثانية scroll = 60 build = 4,441,560 مقارنة، والمنتجات ماتغيرتش.
 الحل إن الترتيب يحصل في `initState`، وتاني في `didUpdateWidget` لو المنتجات اتغيرت بس. بعدها الـ scroll بيعمل 0 مقارنة.
 
+بس الـ setState على الـ scroll لسه بتبني الشاشة كلها مع كل frame. إسلام خليل اقترح في الكومنتات إن الـ offset يغيّر العنوان بس عن طريق `ValueNotifier`، فالشاشة بتتبني 0 مرة بدل 60.
+
 | الملف | فيه إيه |
 |---|---|
 | [`lib/big_o/ep03/sort_in_build.dart`](lib/big_o/ep03/sort_in_build.dart) | الترتيب جوه build |
 | [`lib/big_o/ep03/sort_once.dart`](lib/big_o/ep03/sort_once.dart) | الترتيب مرة واحدة لما المنتجات تتغير |
+| [`lib/big_o/ep03/header_notifier.dart`](lib/big_o/ep03/header_notifier.dart) | اقتراح إسلام خليل: العنوان على ValueNotifier، فالشاشة مابتتبنيش مع الـ scroll |
 | [`lib/big_o/sort_in_build.dart`](lib/big_o/sort_in_build.dart) | الـ 5,000 منتج، وعدّ المقارنات، وقياس وقت الـ sort |
-| [`test/big_o_03_sort_in_build_test.dart`](test/big_o_03_sort_in_build_test.dart) | بيعمل scroll ثانية (60 frame) على الشاشتين ويعدّ الـ build والمقارنات: 4,441,560 مقابل 0 |
+| [`test/big_o_03_sort_in_build_test.dart`](test/big_o_03_sort_in_build_test.dart) | بيعمل scroll ثانية (60 frame) على الشاشات التلاتة ويعدّ الـ build والمقارنات: الترتيب جوه build بيعمل 4,441,560 مقارنة، والترتيب مرة واحدة 0، والاتنين بيبنوا الشاشة 60 مرة والكروت 1,253. مع الـ ValueNotifier الشاشة 0 والكروت 54 |
 
 ## Big O 4: البحث وانت بتكتب
 

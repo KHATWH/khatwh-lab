@@ -5,19 +5,24 @@ import 'package:khatwh_lab/big_o/sort_in_build.dart';
 import 'package:khatwh_lab/big_o/ep03/product.dart' as ex;
 import 'package:khatwh_lab/big_o/ep03/sort_in_build.dart' as in_build;
 import 'package:khatwh_lab/big_o/ep03/sort_once.dart' as once;
+import 'package:khatwh_lab/big_o/ep03/header_notifier.dart' as notifier;
 
 const _n = 5000;
 final _products = [for (final p in makeItems(_n)) ex.Product('منتج ${p.id}', p.price)];
 
 /// Opens [screen], then scrolls it for one second at 60 frames a second.
-/// Returns how many times the screen built during the scroll and the comparisons its sorts made.
-Future<({int builds, int comparisons})> _scrollOneSecond(WidgetTester tester, Widget screen) async {
+/// Returns how many times the screen, the header and the product tiles built during the scroll,
+/// and the comparisons its sorts made.
+Future<({int builds, int header, int tiles, int comparisons})> _scrollOneSecond(WidgetTester tester, Widget screen) async {
   await tester.pumpWidget(MaterialApp(home: Scaffold(body: screen)));
   await tester.pump();
-  var builds = 0;
+  var builds = 0, header = 0, tiles = 0;
   ex.comparisons = 0;
   widgets.debugOnRebuildDirtyWidget = (element, _) {
-    if (element.widget is in_build.ProductsScreen || element.widget is once.ProductsScreen) builds++;
+    final w = element.widget;
+    if (w is in_build.ProductsScreen || w is once.ProductsScreen || w is notifier.ProductsScreen) builds++;
+    if (w is ValueListenableBuilder<double>) header++;
+    if (w is ex.ProductTile) tiles++;
   };
   await tester.timedDrag(
     find.byType(ListView),
@@ -26,7 +31,7 @@ Future<({int builds, int comparisons})> _scrollOneSecond(WidgetTester tester, Wi
     frequency: framesPerSecond.toDouble(),
   );
   widgets.debugOnRebuildDirtyWidget = null;
-  final result = (builds: builds, comparisons: ex.comparisons);
+  final result = (builds: builds, header: header, tiles: tiles, comparisons: ex.comparisons);
   await tester.pumpWidget(const SizedBox());
   return result;
 }
@@ -47,11 +52,21 @@ void main() {
     final r = await _scrollOneSecond(tester, in_build.ProductsScreen(products: _products));
     expect(r.builds, framesPerSecond);
     expect(r.comparisons, framesPerSecond * perSort);
+    expect(r.tiles, tileBuildsWithSetState);
   });
 
-  testWidgets('sort once: scrolling sorts nothing', (tester) async {
+  testWidgets('sort once: scrolling sorts nothing, but setState still rebuilds the screen every frame', (tester) async {
     final r = await _scrollOneSecond(tester, once.ProductsScreen(products: _products));
     expect(r.builds, framesPerSecond);
+    expect(r.comparisons, 0);
+    expect(r.tiles, tileBuildsWithSetState);
+  });
+
+  testWidgets('header on a ValueNotifier (Islam Khalil): only the header rebuilds', (tester) async {
+    final r = await _scrollOneSecond(tester, notifier.ProductsScreen(products: _products));
+    expect(r.builds, 0);
+    expect(r.header, framesPerSecond);
+    expect(r.tiles, tileBuildsWithNotifier);
     expect(r.comparisons, 0);
   });
 
@@ -59,6 +74,7 @@ void main() {
     for (final screen in [
       in_build.ProductsScreen(products: _products),
       once.ProductsScreen(products: _products),
+      notifier.ProductsScreen(products: _products),
     ]) {
       await tester.pumpWidget(MaterialApp(home: Scaffold(body: screen)));
       final cheapest = _products.map((p) => p.price).reduce((a, b) => a < b ? a : b);
