@@ -5,6 +5,8 @@ import 'package:khatwh_lab/flutter_performance/long_list.dart';
 import 'package:khatwh_lab/flutter_performance/ep04/builder_list.dart' as builder_list;
 import 'package:khatwh_lab/flutter_performance/ep04/column_list.dart' as column_list;
 import 'package:khatwh_lab/flutter_performance/ep04/product.dart';
+import 'package:khatwh_lab/flutter_performance/ep04/shrink_wrap_list.dart' as shrink_wrap;
+import 'package:khatwh_lab/flutter_performance/ep04/sliver_list.dart' as sliver;
 
 final _products = [for (var i = 1; i <= productCount; i++) Product('منتج $i', 10 * i)];
 
@@ -12,6 +14,8 @@ typedef _Screen = Widget Function(List<Product> products);
 
 Widget _columnScreen(List<Product> p) => column_list.ProductsScreen(products: p);
 Widget _builderScreen(List<Product> p) => builder_list.ProductsScreen(products: p);
+Widget _shrinkWrapScreen(List<Product> p) => shrink_wrap.ProductsScreen(products: p);
+Widget _sliverScreen(List<Product> p) => sliver.ProductsScreen(products: p);
 
 void _usePhone(WidgetTester tester) {
   tester.view.physicalSize = const Size(phoneWidth * phonePixelRatio, phoneHeight * phonePixelRatio);
@@ -125,5 +129,21 @@ void main() {
       expect(find.text('10 جنيه'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('ListView.builder with shrinkWrap under a title builds all 1,000 again', (tester) async {
+    _usePhone(tester);
+    final r = await _open(tester, _shrinkWrapScreen, _products);
+    expect(r.tiles, productCount);
+    expect(r.live, productCount);
+    expect(await _listWidgets(tester, _shrinkWrapScreen), widgetsInShrinkWrap);
+  });
+
+  testWidgets('CustomScrollView with the title and SliverList.builder builds 19, like ListView.builder', (tester) async {
+    _usePhone(tester);
+    final r = await _open(tester, _sliverScreen, _products);
+    expect(r.tiles, builtByBuilder);
+    expect(r.live, builtByBuilder);
+    expect(await _listWidgets(tester, _sliverScreen), widgetsInBuilder);
   });
 }

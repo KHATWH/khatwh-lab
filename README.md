@@ -267,17 +267,28 @@ _timer = Timer.periodic(const Duration(seconds: 1), (_) {
 
 **التجربة:** [khatwh.com/lab/flutter-performance/4](https://khatwh.com/lab/flutter-performance/4)، وفيها تفتح الشاشة بالطريقتين وتعدّ الكروت اللي اتبنت وانت بتعمل scroll.
 
-شاشة فيها 1,000 منتج. `Column` جوه `SingleChildScrollView` بيبني الـ 1,000 كارت أول ما الشاشة تفتح، والشاشة بتعرض 15 بس.
-`ListView.builder` بيبني 19 (الـ 15 الظاهرين و4 تحتهم)، ولما تعمل scroll لآخر منتج عمر ما بيبقى فيه أكتر من 24 كارت عايشين.
-على موبايل 390×844: 26,000 widget مقابل 589.
+شاشة عروض: عنوان فوق، وتحته 1,000 منتج. `ListView.builder` جوه `Column` بـ `shrinkWrap: true` (عشان إيرور الـ unbounded height يختفي) بيبني الـ 1,000 كارت أول ما الشاشة تفتح، والشاشة بتعرض 15 بس.
+`CustomScrollView` فيه العنوان و`SliverList.builder` بيبني 19 (الـ 15 الظاهرين و4 تحتهم)، زي `ListView.builder` لوحدها.
+
+| الشاشة | كروت اتبنت | widgets | فتح الشاشة | ميموري |
+|---|---|---|---|---|
+| `Column` + for loop | 1,000 | 26,000 | 125ms | 47MB |
+| `ListView.builder` + `shrinkWrap` جوه `Column` | 1,000 | 31,000 | 150ms | 52MB |
+| `ListView.builder` لوحدها | 19 | 589 | 3.0ms | أقل من 3MB |
+| `CustomScrollView` + `SliverList.builder` | 19 | 589 | 2.5ms | أقل من 3MB |
+
+الكروت والـ widgets من الـ test على موبايل 390×844. الوقت والميموري من `tool/fp04_resources.dart`: تشغيل حقيقي في profile mode على لابتوب Windows (Intel i7-13650HX)، الوسيط من 7 مرات، واتكرر في 4 تشغيلات منفصلة (أول قياس كان أبطأ بحوالي الضعف، والأرقام دي هي اللي اتكررت). الوقت هو وقت الـ UI thread للـ frame اللي فتح الشاشة، والميموري هي الـ Dart heap بعد GC. على موبايل الأوقات أطول.
 
 | الملف | فيه إيه |
 |---|---|
 | [`lib/flutter_performance/ep04/column_list.dart`](lib/flutter_performance/ep04/column_list.dart) | Column جوه SingleChildScrollView |
 | [`lib/flutter_performance/ep04/builder_list.dart`](lib/flutter_performance/ep04/builder_list.dart) | ListView.builder |
+| [`lib/flutter_performance/ep04/shrink_wrap_list.dart`](lib/flutter_performance/ep04/shrink_wrap_list.dart) | عنوان + ListView.builder بـ shrinkWrap جوه Column |
+| [`lib/flutter_performance/ep04/sliver_list.dart`](lib/flutter_performance/ep04/sliver_list.dart) | عنوان + SliverList.builder في CustomScrollView واحد |
 | [`lib/flutter_performance/ep04/product.dart`](lib/flutter_performance/ep04/product.dart) | المنتج والكارت (`ProductTile`) |
-| [`lib/flutter_performance/long_list.dart`](lib/flutter_performance/long_list.dart) | الأرقام المتثبتة: الكروت والـ widgets في الطريقتين |
-| [`test/flutter_performance_04_test.dart`](test/flutter_performance_04_test.dart) | بيفتح الشاشتين ويعدّ الكروت اللي اتبنت واللي عايشة، ومعاهم `ListView(children:)` و`shrinkWrap` |
+| [`lib/flutter_performance/long_list.dart`](lib/flutter_performance/long_list.dart) | الأرقام المتثبتة: الكروت والـ widgets والوقت والميموري |
+| [`test/flutter_performance_04_test.dart`](test/flutter_performance_04_test.dart) | بيفتح الشاشتين ويعدّ الكروت اللي اتبنت واللي عايشة، ومعاهم `ListView(children:)` والـ `shrinkWrap` والـ `SliverList.builder` |
+| [`tool/fp04_resources.dart`](tool/fp04_resources.dart) | بيقيس وقت فتح كل شاشة والميموري في profile mode: `flutter run -d windows --profile -t tool/fp04_resources.dart` |
 
 ## تشغيل · Run
 
