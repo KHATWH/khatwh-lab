@@ -10,7 +10,7 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 5 من 5 |
-| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 |
+| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 و4 |
 | أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 4 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
@@ -211,6 +211,22 @@ return 'الخصم: ${money(discount(order))} جنيه';
 | [`lib/clean_code/ch03/store.dart`](lib/clean_code/ch03/store.dart) | الطلب، وقواعد المتجر (`StoreRules`) اللي بتتغيّر |
 | [`lib/clean_code/one_thing.dart`](lib/clean_code/one_thing.dart) | الـ tests بتاعة النسختين (72 و11) والتغييرات الأربعة |
 | [`test/clean_code_03_test.dart`](test/clean_code_03_test.dart) | بيغيّر كل قاعدة ويعدّ الـ tests اللي وقعت: 72/2، 24/1، 6/1، 18/1 |
+
+## Clean Code 4: الكومنتات
+
+**التجربة:** [khatwh.com/lab/clean-code/4](https://khatwh.com/lab/clean-code/4)، وفيها تطبّق تعديلات البيزنس واحد ورا التاني وتشوف أنهي كومنت لسه بيقول الحقيقة.
+
+نفس صفحة الدفع بتاعة الفصل 3. مرة بكومنت فوق كل function (5 كومنتات فيها أرقام)، ومرة بكومنت واحد بيقول ليه.
+بعد نفس الـ 4 تعديلات، 4 كومنتات من 5 بقوا بيقولوا أرقام قديمة، والكومنت الواحد فضل صح لأنه مافيهوش ولا رقم.
+طلب بـ 999 جنيه في إسكندرية بكوبون SAVE20: الكومنتات بتقول 979.49، والكود بيحسب 1,229.35.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/clean_code/ch04/with_comments.dart`](lib/clean_code/ch04/with_comments.dart) | كومنت فوق كل function |
+| [`lib/clean_code/ch04/without_comments.dart`](lib/clean_code/ch04/without_comments.dart) | كومنت واحد، على حاجة الكود مايقدرش يقولها |
+| [`lib/clean_code/ch04/store.dart`](lib/clean_code/ch04/store.dart) | الطلب، وقواعد المتجر (`StoreRules`) |
+| [`lib/clean_code/ch04/comment_drift.dart`](lib/clean_code/ch04/comment_drift.dart) | بيراجع كل كومنت بتشغيل الكود اللي تحته، بعد كل تعديل |
+| [`test/clean_code_04_test.dart`](test/clean_code_04_test.dart) | الكومنتات اللي بتكدب بعد كل تعديل: 0، 1، 2، 3، 4، والكومنت الواحد 0 كل مرة |
 
 ## أداء Flutter 1: الـ setState اللي فوق الشاشة كلها
 
