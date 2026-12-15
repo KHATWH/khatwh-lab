@@ -10,7 +10,7 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 5 من 5 |
-| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 و4 |
+| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 و4 و5 |
 | أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 4 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
@@ -227,6 +227,21 @@ return 'الخصم: ${money(discount(order))} جنيه';
 | [`lib/clean_code/ch04/store.dart`](lib/clean_code/ch04/store.dart) | الطلب، وقواعد المتجر (`StoreRules`) |
 | [`lib/clean_code/ch04/comment_drift.dart`](lib/clean_code/ch04/comment_drift.dart) | بيراجع كل كومنت بتشغيل الكود اللي تحته، بعد كل تعديل |
 | [`test/clean_code_04_test.dart`](test/clean_code_04_test.dart) | الكومنتات اللي بتكدب بعد كل تعديل: 0، 1، 2، 3، 4، والكومنت الواحد 0 كل مرة |
+
+## Clean Code 5: الـ formatting
+
+**التجربة:** [khatwh.com/lab/clean-code/5](https://khatwh.com/lab/clean-code/5)، وفيها تعدّل الحرف وتحفظ وتشوف الـ diff في الملفين.
+
+نفس صفحة الدفع. كوبون SAVE20 بقى ياخد الطلب اللي على 500 جنيه بالظبط، يعني `>` تبقى `>=`: حرف واحد.
+لو الملف مكتوب بستايل صاحبه والـ editor عامل Format On Save، الـ diff بيطلع 37 سطر (19 اتضافوا و18 اتشالوا)،
+و git blame بيقول إن اللي عدّل كتب 19 سطر من 26. ولو الملف متفرمت من الأول، الـ diff سطر اتشال وسطر اتضاف.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/clean_code/ch05/unformatted.dart`](lib/clean_code/ch05/unformatted.dart) | الملف بستايل صاحبه، من غير dart format |
+| [`lib/clean_code/ch05/formatted.dart`](lib/clean_code/ch05/formatted.dart) | نفس الكود بعد dart format |
+| [`lib/clean_code/ch05/after_change.dart`](lib/clean_code/ch05/after_change.dart) | الملف بعد التعديل والحفظ، وهو هو في الحالتين |
+| [`test/clean_code_05_test.dart`](test/clean_code_05_test.dart) | بيعدّ سطور الـ diff في الحالتين (37 و2)، وبيشغّل dart format عشان يتأكد مين متفرمت |
 
 ## أداء Flutter 1: الـ setState اللي فوق الشاشة كلها
 
