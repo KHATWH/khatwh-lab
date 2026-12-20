@@ -11,7 +11,7 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 5 من 5 |
 | Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 و4 و5 |
-| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 4 من 5 |
+| أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 5 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
 
@@ -320,6 +320,30 @@ _timer = Timer.periodic(const Duration(seconds: 1), (_) {
 | [`lib/flutter_performance/long_list.dart`](lib/flutter_performance/long_list.dart) | الأرقام المتثبتة: الكروت والـ widgets والوقت والميموري |
 | [`test/flutter_performance_04_test.dart`](test/flutter_performance_04_test.dart) | بيفتح الشاشتين ويعدّ الكروت اللي اتبنت واللي عايشة، ومعاهم `ListView(children:)` والـ `shrinkWrap` والـ `SliverList.builder` |
 | [`tool/fp04_resources.dart`](tool/fp04_resources.dart) | بيقيس وقت فتح كل شاشة والميموري في profile mode: `flutter run -d windows --profile -t tool/fp04_resources.dart` |
+
+## أداء Flutter 5: الـ scroll سلس، والصور بتظهر متأخرة
+
+**التجربة:** [khatwh.com/lab/flutter-performance/5](https://khatwh.com/lab/flutter-performance/5)، وفيها تفتح الليستة وتشوف الـ frames من جهازك.
+
+ليستة فيها 1,000 منتج على موبايل حقيقي شاشته 120Hz (كل frame عنده 8.3ms)، في profile mode. كل طريقة اتجرّبت 7 مرات بنفس الـ scroll لمدة 4 ثواني، والأرقام هي الوسيط:
+
+| الليستة | frames بطيئة | الصورة بتظهر بعد | أبطأ frame في الفتح |
+|---|---|---|---|
+| `Column` من غير صور | 173 من 174 | | 201.9ms |
+| `ListView.builder` من غير صور | 0 من 482 | | 10.8ms |
+| `ListView.builder` وصورة الكاميرا بحجمها الأصلي | 3 من 484 | 116ms | 11.2ms |
+| نفس الصورة بـ `cacheWidth` | 0 من 482 | 24ms | 9.6ms |
+| نسخة صغيرة جاهزة (480×360) | 0 من 482 | 8ms | 10.6ms |
+
+الصور كانت ملفات محفوظة على الموبايل، يعني من غير وقت نت. وبـ `Image.memory` أبطأ frame في الفتح كان 20.7ms، لأنها بتنسخ بيانات كل صورة على الـ UI thread. الأرقام من موبايل واحد، وهتختلف حسب الجهاز.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/flutter_performance/ep05/frame_watch.dart`](lib/flutter_performance/ep05/frame_watch.dart) | بيطبع كل frame عدّى وقته، جوه الأبلكيشن |
+| [`lib/flutter_performance/photo_list_phone.dart`](lib/flutter_performance/photo_list_phone.dart) | الأرقام المتثبتة من القياس |
+| [`tool/fp05_frames.dart`](tool/fp05_frames.dart) | القياس نفسه: `flutter create --platforms=android .` مرة واحدة، وبعدين `flutter run --profile -t tool/fp05_frames.dart` |
+| [`tool/fp05_frames.results.jsonl`](tool/fp05_frames.results.jsonl) | كل الجولات الخام |
+| [`test/flutter_performance_05_test.dart`](test/flutter_performance_05_test.dart) | بيتأكد إن الأرقام هي الوسيط من الجولات، وإن `watchFrames` بيطبع البطيء بس |
 
 ## تشغيل · Run
 

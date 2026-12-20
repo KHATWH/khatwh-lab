@@ -20,3 +20,9 @@ dev_dependencies:
   lints: ^6.0.0
   test: any
   vm_service: 15.0.0
+
+flutter:
+  # tool/fp05_frames.dart shows these two on every product card.
+  assets:
+    - assets/camera-photo.jpg
+    - assets/camera-photo-480.jpg
