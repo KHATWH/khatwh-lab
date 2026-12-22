@@ -10,7 +10,7 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 5 من 5 |
-| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 و4 و5 |
+| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 و4 و5 و6 |
 | أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 5 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
@@ -242,6 +242,27 @@ return 'الخصم: ${money(discount(order))} جنيه';
 | [`lib/clean_code/ch05/formatted.dart`](lib/clean_code/ch05/formatted.dart) | نفس الكود بعد dart format |
 | [`lib/clean_code/ch05/after_change.dart`](lib/clean_code/ch05/after_change.dart) | الملف بعد التعديل والحفظ، وهو هو في الحالتين |
 | [`test/clean_code_05_test.dart`](test/clean_code_05_test.dart) | بيعدّ سطور الـ diff في الحالتين (37 و2)، وبيشغّل dart format عشان يتأكد مين متفرمت |
+
+## Clean Code 6: الـ object والـ data structure
+
+**التجربة:** [khatwh.com/lab/clean-code/6](https://khatwh.com/lab/clean-code/6)، وفيها تختار التعديل وتشوف الكود اللي بيتغيّر في كل طريقة.
+
+نفس صفحة الدفع مكتوبة بطريقتين: data structure (الكلاس شايل بيانات بس، والحسابات في functions برّه)،
+وobject (الكلاس مخبّي بياناته، وبيعمل حساباته بنفسه). النتيجة واحدة، والفرق بيظهر مع التعديل:
+
+| التعديل | data structure | object |
+|---|---|---|
+| طريقة دفع جديدة (التقسيط) | 3 functions قديمة اتعدّلت | 0 |
+| معلومة جديدة لكل طريقة (الدفع فوري ولا بعدين) | 0 | 4 أماكن: الـ interface والـ 3 كلاسات |
+
+الرسوم في المثال أرقام للتجربة.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/clean_code/ch06/data.dart`](lib/clean_code/ch06/data.dart) | الـ data structure، ومعاه نسخة بعد كل تعديل: `data_new_method.dart` و`data_new_question.dart` |
+| [`lib/clean_code/ch06/objects.dart`](lib/clean_code/ch06/objects.dart) | الـ object، ومعاه نسخة بعد كل تعديل: `objects_new_method.dart` و`objects_new_question.dart` |
+| [`lib/clean_code/edited_parts.dart`](lib/clean_code/edited_parts.dart) | بيعدّ الأماكن القديمة اللي اتعدّلت بين نسختين |
+| [`test/clean_code_06_test.dart`](test/clean_code_06_test.dart) | الأرقام اللي فوق، وإن الـ analyzer بيحدّد الـ 3 أماكن الناقصة لما الكلاس الأب sealed |
 
 ## أداء Flutter 1: الـ setState اللي فوق الشاشة كلها
 
