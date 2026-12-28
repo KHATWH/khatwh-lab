@@ -10,7 +10,7 @@ The code behind each post in Khatwh's LinkedIn tech series: run it, measure it, 
 | السلسلة | التجربة | الحلقات |
 |---|---|---|
 | Big O في Flutter | [khatwh.com/lab/big-o](https://khatwh.com/lab/big-o) | 5 من 5 |
-| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 و4 و5 و6 |
+| Clean Code في Dart | [khatwh.com/lab/clean-code](https://khatwh.com/lab/clean-code) | الفصل 1 و2 و3 و4 و5 و6 و7 |
 | أداء Flutter | [khatwh.com/lab/flutter-performance](https://khatwh.com/lab/flutter-performance) | 5 من 5 |
 
 ## Big O 1: الـ contains اللي جوه loop
@@ -263,6 +263,19 @@ return 'الخصم: ${money(discount(order))} جنيه';
 | [`lib/clean_code/ch06/objects.dart`](lib/clean_code/ch06/objects.dart) | الـ object، ومعاه نسخة بعد كل تعديل: `objects_new_method.dart` و`objects_new_question.dart` |
 | [`lib/clean_code/edited_parts.dart`](lib/clean_code/edited_parts.dart) | بيعدّ الأماكن القديمة اللي اتعدّلت بين نسختين |
 | [`test/clean_code_06_test.dart`](test/clean_code_06_test.dart) | الأرقام اللي فوق، وإن الـ analyzer بيحدّد الـ 3 أماكن الناقصة لما الكلاس الأب sealed |
+
+## Clean Code 7: التعامل مع الأخطاء
+
+شاشة «طلباتي» بتنادي function فيها `catch (e) { return []; }`. في 5 حالات مختلفة (عميل جديد، مفيش إنترنت،
+الـ session انتهت، السيرفر واقع، field اسمه اتغيّر) الشاشة بتقول نفس الجملة: «ماعندكش طلبات لسه».
+الحل: نمسك الأخطاء المتوقعة بس، ونترجمها لأنواع بتاعتنا تحت sealed class، والـ bug يفضل ظاهر.
+
+| الملف | فيه إيه |
+|---|---|
+| [`lib/clean_code/ch07/swallowed.dart`](lib/clean_code/ch07/swallowed.dart) | الـ catch اللي بترجّع ليستة فاضية |
+| [`lib/clean_code/ch07/translated.dart`](lib/clean_code/ch07/translated.dart) | الأخطاء المترجمة، ورسالة لكل نوع |
+| [`lib/clean_code/ch07/api.dart`](lib/clean_code/ch07/api.dart) | الـ 5 حالات |
+| [`test/clean_code_07_test.dart`](test/clean_code_07_test.dart) | جملة واحدة قبل، و4 جمل بعد، والـ bug بيوصل كـ `TypeError` |
 
 ## أداء Flutter 1: الـ setState اللي فوق الشاشة كلها
 
